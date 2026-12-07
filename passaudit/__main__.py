@@ -6,6 +6,7 @@ import getpass
 import sys
 
 from .entropy import analyze_entropy
+from .patterns import find_patterns
 
 
 def main() -> int:
@@ -25,6 +26,15 @@ def main() -> int:
     print(f"Caractères        : {', '.join(result.charsets)}")
     print(f"Taille alphabet   : {result.pool_size}")
     print(f"Entropie maximale : {result.max_bits:.1f} bits (valable seulement s'il est aléatoire)")
+
+    # On affiche le type et la position des motifs, jamais leur texte.
+    patterns = find_patterns(password)
+    if patterns:
+        print("Motifs faibles    :")
+        for match in patterns:
+            print(f"  - {match.kind} (caractères {match.start + 1} à {match.end})")
+    else:
+        print("Motifs faibles    : aucun détecté")
     return 0
 
 

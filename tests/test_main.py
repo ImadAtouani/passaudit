@@ -20,6 +20,17 @@ class MainTest(unittest.TestCase):
         self.assertIn("bits", output)
         self.assertNotIn("S3cret-unique", output)
 
+    def test_reports_patterns_without_their_text(self):
+        code, output = self.run_main(return_value="Soleil2024")
+        self.assertEqual(code, 0)
+        self.assertIn("mot courant (caractères 1 à 6)", output)
+        self.assertIn("date (caractères 7 à 10)", output)
+        self.assertNotIn("soleil", output.lower())
+        self.assertNotIn("2024", output)
+
+    def test_no_pattern(self):
+        self.assertIn("aucun détecté", self.run_main(return_value="vK9#tqL2&xWm")[1])
+
     def test_empty_password(self):
         self.assertEqual(self.run_main(return_value="")[0], 2)
 
