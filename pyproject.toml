@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "passaudit"
+version = "0.1.0"
+description = "Analyseur de robustesse de mots de passe, sans jamais stocker ni afficher le mot de passe"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+passaudit = "passaudit.__main__:main"
+
+[tool.setuptools]
+packages = ["passaudit"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
