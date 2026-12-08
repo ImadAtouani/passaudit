@@ -4,7 +4,21 @@ Analyseur de robustesse de mots de passe en Python, sans dépendance. Le mot de 
 
 > 🚧 Projet en cours de développement : voir la feuille de route.
 
+![Fenêtre de PassAudit : Password1! est compromis, trouvé 585 195 fois dans des fuites](docs/app.png)
+
 ## Utilisation
+
+### Application
+
+```bash
+python -m passaudit.app
+```
+
+Le bilan se met à jour pendant la frappe. La recherche dans les fuites ne part que si vous cliquez sur « Vérifier les fuites ».
+
+L'application utilise Tkinter, fourni avec Python sous Windows. Sous Debian ou Ubuntu : `sudo apt install python3-tk`.
+
+### Terminal
 
 ```bash
 python -m passaudit
@@ -63,7 +77,7 @@ Cette option interroge [Have I Been Pwned](https://haveibeenpwned.com/Passwords)
 3. le service renvoie toutes les empreintes connues qui commencent ainsi ;
 4. la comparaison se fait sur votre machine.
 
-Sans cette option, l'outil n'utilise pas le réseau. « Jamais vu » signifie seulement que le mot de passe n'est pas dans cette base.
+Dans l'application, c'est le bouton « Vérifier les fuites ». Sans cette demande, l'outil n'utilise pas le réseau. « Jamais vu » signifie seulement que le mot de passe n'est pas dans cette base.
 
 ## Score et temps de cassage
 
@@ -95,8 +109,8 @@ python -m unittest discover -s tests -v
 - [x] Détection des motifs faibles (mots courants, suites, clavier, répétitions, dates)
 - [x] Recherche dans les fuites avec Have I Been Pwned (k-anonymity)
 - [x] Score global, temps de cassage estimé et conseils
-- [ ] Interface en ligne de commande complète et export JSON
-- [ ] Intégration continue, documentation et version 1.0.0
+- [x] Application de bureau
+- [ ] Intégration continue, documentation et version 1.0.0 avec un `.exe` Windows
 
 ## Licence
 

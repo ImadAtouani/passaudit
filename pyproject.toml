@@ -14,6 +14,9 @@ dependencies = []
 [project.scripts]
 passaudit = "passaudit.__main__:main"
 
+[project.gui-scripts]
+passaudit-app = "passaudit.app:main"
+
 [tool.setuptools]
 packages = ["passaudit"]
 

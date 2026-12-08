@@ -87,7 +87,7 @@ def _estimate_bits(password: str, patterns: tuple[PatternMatch, ...], char_bits:
 def _build_advice(length: int, kinds: set[str], leaks: int | None, score: int) -> tuple[str, ...]:
     advice = []
     if leaks:
-        advice.append("Ne l'utilisez plus, et changez-le partout où il sert : il figure dans des fuites.")
+        advice.append("Changez-le partout où il sert : il figure dans des fuites.")
     if length < MIN_LENGTH:
         advice.append(f"Allongez-le : visez au moins {MIN_LENGTH} caractères.")
     if WORD in kinds:
