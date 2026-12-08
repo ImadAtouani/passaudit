@@ -62,7 +62,7 @@ class PatternMatch:
     end: int    # indice après le dernier caractère
 
 
-def _normalize(password: str) -> str:
+def normalize(password: str) -> str:
     """Minuscules sans accents, un caractère pour un caractère : les positions restent justes."""
     return "".join(unicodedata.normalize("NFD", char.lower())[0] for char in password)
 
@@ -122,7 +122,7 @@ _DETECTORS = (_find_repetitions, _find_sequences, _find_keyboard, _find_words, _
 
 def find_patterns(password: str) -> tuple[PatternMatch, ...]:
     """Motifs faibles de `password`, dans l'ordre. Un motif inclus dans un plus long est ignoré."""
-    text = _normalize(password)
+    text = normalize(password)
     found = [match for detector in _DETECTORS for match in detector(text)]
     found.sort(key=lambda match: match.start - match.end)  # les plus longs d'abord (tri stable)
     kept: list[PatternMatch] = []

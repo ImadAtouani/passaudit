@@ -12,12 +12,20 @@ python -m passaudit
 
 ```
 Mot de passe à analyser (saisie masquée) :
+Robustesse        : très faible (28/100)
 Longueur          : 10
 Caractères        : minuscules, majuscules, chiffres, symboles
-Taille alphabet   : 95
-Entropie maximale : 65.7 bits (valable seulement s'il est aléatoire)
+Entropie estimée  : 28.1 bits (maximum 65.7 s'il était aléatoire)
 Motifs faibles    :
   - mot courant (caractères 1 à 8)
+Temps de cassage  :
+  - En ligne, essais limités : 5 mois
+  - Base volée, hachage lent (bcrypt) : 4 heures
+  - Base volée, hachage rapide (MD5) : moins d'une seconde
+Conseils          :
+  - Allongez-le : visez au moins 14 caractères.
+  - Évitez les mots courants, même déguisés (@ pour a, 0 pour o).
+  - Laissez un gestionnaire de mots de passe en générer un au hasard.
 ```
 
 Le mot de passe ne se passe pas en argument : il resterait dans l'historique du shell et serait visible dans la liste des processus.
@@ -57,6 +65,24 @@ Cette option interroge [Have I Been Pwned](https://haveibeenpwned.com/Passwords)
 
 Sans cette option, l'outil n'utilise pas le réseau. « Jamais vu » signifie seulement que le mot de passe n'est pas dans cette base.
 
+## Score et temps de cassage
+
+Chaque motif faible ne compte que pour le nombre d'essais nécessaires à un attaquant qui le connaît : `Password` vaut environ 15 bits, pas les 46 de 8 lettres tirées au hasard. Le reste est compté comme aléatoire. Le score vaut un point par bit estimé, jusqu'à 100 :
+
+| Score | Niveau |
+|---|---|
+| 0 à 29 | très faible |
+| 30 à 44 | faible |
+| 45 à 59 | moyen |
+| 60 à 79 | fort |
+| 80 et plus | très fort |
+
+Un mot de passe trouvé dans une fuite est « compromis » et tombe à 0, quelle que soit sa longueur.
+
+Les temps de cassage sont des ordres de grandeur, pour 10 essais par seconde en ligne, 10 000 sur un hachage lent et 100 milliards sur un hachage rapide.
+
+**Limite :** un mot absent de la liste est compté comme aléatoire. Le score d'une phrase faite de mots ordinaires est donc surestimé.
+
 ## Tests
 
 ```bash
@@ -68,7 +94,7 @@ python -m unittest discover -s tests -v
 - [x] Calcul d'entropie
 - [x] Détection des motifs faibles (mots courants, suites, clavier, répétitions, dates)
 - [x] Recherche dans les fuites avec Have I Been Pwned (k-anonymity)
-- [ ] Score global, temps de cassage estimé et conseils
+- [x] Score global, temps de cassage estimé et conseils
 - [ ] Interface en ligne de commande complète et export JSON
 - [ ] Intégration continue, documentation et version 1.0.0
 

@@ -7,8 +7,29 @@ import getpass
 import sys
 
 from .breach import BreachError, count_leaks
-from .entropy import analyze_entropy
-from .patterns import find_patterns
+from .strength import Assessment, assess, format_duration
+
+
+def print_report(result: Assessment) -> None:
+    """Affiche le bilan : le type et la position des motifs, jamais leur texte."""
+    print(f"Robustesse        : {result.level} ({result.score}/100)")
+    print(f"Longueur          : {result.entropy.length}")
+    print(f"Caractères        : {', '.join(result.entropy.charsets)}")
+    print(f"Entropie estimée  : {result.bits:.1f} bits "
+          f"(maximum {result.entropy.max_bits:.1f} s'il était aléatoire)")
+    if result.leaks is not None:
+        found = f"trouvé {result.leaks} fois" if result.leaks else "jamais vu"
+        print(f"Fuites connues    : {found}")
+
+    print("Motifs faibles    :" + ("" if result.patterns else " aucun détecté"))
+    for match in result.patterns:
+        print(f"  - {match.kind} (caractères {match.start + 1} à {match.end})")
+    print("Temps de cassage  :")
+    for crack in result.crack_times:
+        print(f"  - {crack.attack} : {format_duration(crack.seconds)}")
+    print("Conseils          :")
+    for advice in result.advice:
+        print(f"  - {advice}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -28,30 +49,15 @@ def main(argv: list[str] | None = None) -> int:
         print("Erreur : mot de passe vide.", file=sys.stderr)
         return 2
 
-    result = analyze_entropy(password)
-    print(f"Longueur          : {result.length}")
-    print(f"Caractères        : {', '.join(result.charsets)}")
-    print(f"Taille alphabet   : {result.pool_size}")
-    print(f"Entropie maximale : {result.max_bits:.1f} bits (valable seulement s'il est aléatoire)")
-
-    # On affiche le type et la position des motifs, jamais leur texte.
-    patterns = find_patterns(password)
-    if patterns:
-        print("Motifs faibles    :")
-        for match in patterns:
-            print(f"  - {match.kind} (caractères {match.start + 1} à {match.end})")
-    else:
-        print("Motifs faibles    : aucun détecté")
-
+    leaks, code = None, 0
     if args.fuites:
         try:
             leaks = count_leaks(password)
-        except BreachError as exc:
+        except BreachError as exc:  # l'analyse locale reste utile
             print(f"Erreur : recherche dans les fuites impossible ({exc}).", file=sys.stderr)
-            return 1
-        found = f"trouvé {leaks} fois, ne l'utilisez plus" if leaks else "jamais vu"
-        print(f"Fuites connues    : {found}")
-    return 0
+            code = 1
+    print_report(assess(password, leaks))
+    return code
 
 
 if __name__ == "__main__":
