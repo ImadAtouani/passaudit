@@ -42,6 +42,21 @@ Les outils de cassage essaient d'abord ce que les humains choisissent le plus so
 
 Seuls le type et la position du motif sont affichés, jamais son texte. La liste de mots est courte : « aucun motif détecté » ne prouve pas qu'un mot de passe est solide.
 
+## Recherche dans les fuites
+
+```bash
+python -m passaudit --fuites
+```
+
+Cette option interroge [Have I Been Pwned](https://haveibeenpwned.com/Passwords) **sans lui envoyer le mot de passe** (principe de *k-anonymity*) :
+
+1. l'empreinte SHA-1 du mot de passe est calculée sur votre machine ;
+2. seuls ses 5 premiers caractères, sur 40, sont envoyés ;
+3. le service renvoie toutes les empreintes connues qui commencent ainsi ;
+4. la comparaison se fait sur votre machine.
+
+Sans cette option, l'outil n'utilise pas le réseau. « Jamais vu » signifie seulement que le mot de passe n'est pas dans cette base.
+
 ## Tests
 
 ```bash
@@ -52,7 +67,7 @@ python -m unittest discover -s tests -v
 
 - [x] Calcul d'entropie
 - [x] Détection des motifs faibles (mots courants, suites, clavier, répétitions, dates)
-- [ ] Recherche dans les fuites avec Have I Been Pwned (k-anonymity)
+- [x] Recherche dans les fuites avec Have I Been Pwned (k-anonymity)
 - [ ] Score global, temps de cassage estimé et conseils
 - [ ] Interface en ligne de commande complète et export JSON
 - [ ] Intégration continue, documentation et version 1.0.0

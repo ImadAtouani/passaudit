@@ -2,14 +2,21 @@
 
 from __future__ import annotations
 
+import argparse
 import getpass
 import sys
 
+from .breach import BreachError, count_leaks
 from .entropy import analyze_entropy
 from .patterns import find_patterns
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="passaudit", description="Analyse la robustesse d'un mot de passe.")
+    parser.add_argument("--fuites", action="store_true",
+                        help="chercher dans les fuites connues (envoie 5 caractères de l'empreinte SHA-1)")
+    args = parser.parse_args(argv)
+
     # Saisie masquée. Pas de mot de passe en argument : il resterait dans l'historique du
     # shell et serait visible dans la liste des processus.
     try:
@@ -35,6 +42,15 @@ def main() -> int:
             print(f"  - {match.kind} (caractères {match.start + 1} à {match.end})")
     else:
         print("Motifs faibles    : aucun détecté")
+
+    if args.fuites:
+        try:
+            leaks = count_leaks(password)
+        except BreachError as exc:
+            print(f"Erreur : recherche dans les fuites impossible ({exc}).", file=sys.stderr)
+            return 1
+        found = f"trouvé {leaks} fois, ne l'utilisez plus" if leaks else "jamais vu"
+        print(f"Fuites connues    : {found}")
     return 0
 
 
