@@ -10,6 +10,7 @@ import queue
 import sys
 import threading
 import tkinter as tk
+from pathlib import Path
 
 from .breach import BreachError, count_leaks
 from .strength import ATTACKS, LEAKED_LEVEL, Assessment, assess, format_duration
@@ -29,6 +30,7 @@ BODY_HEIGHT = 325
 MAX_PATTERNS = 4  # motifs détaillés à l'écran
 POLL_MS = 100
 
+ICON = Path(__file__).parent / "assets" / "icon.png"
 LEAK_HINT = "Envoie 5 caractères de l'empreinte, jamais le mot de passe."
 
 
@@ -54,6 +56,11 @@ class App:
         self.visible = False
 
         root.title("PassAudit")
+        try:
+            self.icon = tk.PhotoImage(file=ICON)  # garder une référence, sinon l'image disparaît
+            root.iconphoto(True, self.icon)
+        except tk.TclError:  # icône absente : la fenêtre reste utilisable
+            pass
         root.configure(bg=BACKGROUND, padx=self.px(24), pady=self.px(20))
         self._build()
         self.password.trace_add("write", lambda *_: self.on_change())

@@ -1,12 +1,26 @@
 # 🔐 PassAudit
 
-Analyseur de robustesse de mots de passe en Python, sans dépendance. Le mot de passe est saisi de façon masquée, analysé en mémoire, et n'est **jamais affiché ni enregistré**.
+[![CI](https://github.com/ImadAtouani/passaudit/actions/workflows/ci.yml/badge.svg)](https://github.com/ImadAtouani/passaudit/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/github/v/release/ImadAtouani/passaudit)](https://github.com/ImadAtouani/passaudit/releases/latest)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 
-> 🚧 Projet en cours de développement : voir la feuille de route.
+Analyseur de robustesse de mots de passe en Python, sans dépendance. Le mot de passe est saisi de façon masquée, analysé en mémoire, et n'est **jamais affiché ni enregistré**.
 
 ![Fenêtre de PassAudit : Password1! est compromis, trouvé 585 195 fois dans des fuites](docs/app.png)
 
-## Utilisation
+## Télécharger l'application (Windows)
+
+Téléchargez **PassAudit.exe** depuis la [dernière version](https://github.com/ImadAtouani/passaudit/releases/latest), puis lancez-le : rien à installer, pas besoin de Python.
+
+L'exécutable n'est pas signé (un certificat de signature est payant). Au premier lancement, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquez sur **Informations complémentaires**, puis **Exécuter quand même**.
+
+Le fichier est construit par la [CI](.github/workflows/ci.yml) de ce dépôt, à partir du code source publié. Son empreinte SHA-256 figure dans la note de version. Pour la comparer :
+
+```powershell
+Get-FileHash PassAudit.exe
+```
+
+## Utilisation depuis le code source
 
 ### Application
 
@@ -97,11 +111,28 @@ Les temps de cassage sont des ordres de grandeur, pour 10 essais par seconde en 
 
 **Limite :** un mot absent de la liste est compté comme aléatoire. Le score d'une phrase faite de mots ordinaires est donc surestimé.
 
+## Confidentialité
+
+- Le mot de passe n'est jamais enregistré, ni affiché, ni journalisé, ni passé en argument.
+- L'analyse se fait sur votre ordinateur. Seule la recherche dans les fuites utilise le réseau, et seulement si vous la demandez.
+- Les résultats donnent le type et la position des motifs, jamais leur texte.
+
+## Construire l'exécutable
+
+```bash
+pip install . pyinstaller
+pyinstaller --onefile --windowed --name PassAudit --icon passaudit/assets/icon.ico --add-data "passaudit/assets;passaudit/assets" packaging/passaudit_app.py
+```
+
+L'exécutable est créé dans `dist/`.
+
 ## Tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+La CI exécute les tests sous Linux, Windows et macOS (Python 3.10 et 3.13), construit l'exécutable et vérifie qu'il démarre. Pour un tag de version, elle publie la release avec l'exécutable et son empreinte.
 
 ## Feuille de route
 
@@ -110,7 +141,7 @@ python -m unittest discover -s tests -v
 - [x] Recherche dans les fuites avec Have I Been Pwned (k-anonymity)
 - [x] Score global, temps de cassage estimé et conseils
 - [x] Application de bureau
-- [ ] Intégration continue, documentation et version 1.0.0 avec un `.exe` Windows
+- [x] Intégration continue, documentation et version 1.0.0 avec un `.exe` Windows
 
 ## Licence
 
