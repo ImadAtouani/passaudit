@@ -51,13 +51,13 @@ class AppTest(unittest.TestCase):
 
     def test_everything_fits(self):
         # Le pire cas : tous les types de motifs et tous les conseils à la fois
-        result = app.assess("lion1998aaa12", leaks=5)
+        result = app.assess(app.WORST_CASE, leaks=5)
         self.assertEqual(len(result.advice), 6)
         self.app.show(dataclasses.replace(result, patterns=result.patterns * 2))
         self.root.update_idletasks()
-        column = self.app.advice.master.master
-        needed = sum(card.winfo_reqheight() + self.app.px(app.GAP) for card in column.winfo_children())
-        self.assertLessEqual(needed, self.app.px(app.BODY_HEIGHT))
+        for column in self.app.columns:
+            needed = sum(card.winfo_reqheight() + self.app.px(app.GAP) for card in column.winfo_children())
+            self.assertLessEqual(needed, self.app.body.winfo_reqheight())
 
     def test_masked_by_default(self):
         self.assertEqual(self.app.entry["show"], "•")

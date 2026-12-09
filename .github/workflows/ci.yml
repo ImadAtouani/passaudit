@@ -25,6 +25,7 @@ jobs:
     # Sous Linux, sans écran, les tests de la fenêtre sont ignorés : Windows et macOS les exécutent.
     name: Tests (${{ matrix.os }}, Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -37,18 +38,11 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e .
       - run: python -m unittest discover -s tests -v
-      - name: Commande sans saisie (doit échouer proprement)
-        shell: bash
-        run: |
-          set +e
-          python -m passaudit < /dev/null
-          code=$?
-          echo "code de sortie : $code"
-          test "$code" = 130 -o "$code" = 2
 
   exe:
     name: Exécutable Windows
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

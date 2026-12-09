@@ -6,6 +6,7 @@ Toute l'analyse est locale et suit la frappe. Le réseau ne sert que si l'utilis
 
 from __future__ import annotations
 
+import dataclasses
 import queue
 import sys
 import threading
@@ -26,8 +27,10 @@ FONT = "Segoe UI" if sys.platform == "win32" else "TkDefaultFont"
 # Dimensions en pixels, à l'échelle 100 %
 COLUMN, GAP = 450, 12
 WIDTH = 2 * COLUMN + GAP
-BODY_HEIGHT = 325
 MAX_PATTERNS = 4  # motifs détaillés à l'écran
+# Pire cas pour la hauteur de la fenêtre : tous les conseils et le maximum de motifs
+WORST_CASE = "lion1998aaa12"
+LONGEST_LEAK_STATUS = "Vérification impossible : service injoignable, vérifiez votre connexion."
 POLL_MS = 100
 
 ICON = Path(__file__).parent / "assets" / "icon.png"
@@ -113,12 +116,12 @@ class App:
         self.gauge.pack(fill="x")
         self.bar = self.gauge.create_rectangle(0, 0, 0, self.px(12), width=0)
 
-        # Deux colonnes de taille fixe : la fenêtre ne bouge pas pendant la frappe et tient
-        # sur un petit écran, même avec tous les conseils affichés.
-        body = tk.Frame(self.root, bg=BACKGROUND, height=self.px(BODY_HEIGHT))
+        # Deux colonnes de taille fixe : la fenêtre ne bouge pas pendant la frappe
+        self.body = body = tk.Frame(self.root, bg=BACKGROUND)
         body.pack(fill="x")
         body.pack_propagate(False)
-        left, right = (tk.Frame(body, bg=BACKGROUND, width=self.px(COLUMN)) for _ in range(2))
+        self.columns = left, right = tuple(
+            tk.Frame(body, bg=BACKGROUND, width=self.px(COLUMN)) for _ in range(2))
         for column, side in ((left, "left"), (right, "right")):
             column.pack(side=side, fill="y")
             column.pack_propagate(False)
@@ -144,6 +147,18 @@ class App:
         self.patterns.pack(fill="x")
         self.advice = self._label(self._card(right, "CONSEILS", last=True), wraplength=wrap)
         self.advice.pack(fill="x")
+        self._fit_body()
+
+    def _fit_body(self) -> None:
+        """Hauteur mesurée sur le pire cas : la taille du texte en pixels dépend du système
+        (96 points par pouce sous Windows, 72 sous macOS), une valeur fixe ne convient pas partout."""
+        worst = assess(WORST_CASE, leaks=1)
+        self.show(dataclasses.replace(worst, patterns=worst.patterns * 2))
+        self.leak_status.configure(text=LONGEST_LEAK_STATUS)
+        self.root.update_idletasks()
+        needed = max(sum(card.winfo_reqheight() + self.px(GAP) for card in column.winfo_children())
+                     for column in self.columns)
+        self.body.configure(height=needed)
 
     # --- Réactions --------------------------------------------------------------------
 
